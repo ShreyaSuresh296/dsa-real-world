@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lesson 4: Queues — DSA in the Real World</title>
+    <style>
+        :root {
+            --bg: #0b0f19;
+            --surface: #131a2a;
+            --border: #26324d;
+            --text: #f1f5f9;
+            --muted: #94a3b8;
+            --accent: #38bdf8;
+            --success: #10b981;
+            --danger: #ef4444;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.65;
+            padding-bottom: 4rem;
+        }
+
+        nav {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 1.25rem;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.9rem;
+            color: var(--muted);
+        }
+
+        nav a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        main {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 2rem 1.25rem;
+        }
+
+        h1 {
+            font-size: 2rem;
+            margin: 0.5rem 0 1rem;
+            line-height: 1.2;
+        }
+
+        h2 {
+            font-size: 1.35rem;
+            margin: 2.5rem 0 0.75rem;
+            color: var(--accent);
+        }
+
+        .story-box {
+            background: var(--surface);
+            border-left: 4px solid var(--accent);
+            padding: 1.25rem;
+            border-radius: 0 12px 12px 0;
+            margin-bottom: 2rem;
+        }
+
+        /* Split Stage: Real-World Scene vs Live Data Structure */
+        .stage {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.25rem;
+            margin: 1.5rem 0;
+        }
+
+        @media (max-width: 720px) {
+            .stage {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.25rem;
+            min-height: 240px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .panel-title {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--muted);
+            margin-bottom: 1rem;
+        }
+
+        .controls {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-top: 1rem;
+        }
+
+        button {
+            background: var(--accent);
+            color: #0b0f19;
+            border: none;
+            padding: 0.55rem 1rem;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        button:hover {
+            transform: scale(1.04);
+        }
+
+        button.secondary {
+            background: transparent;
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        /* Antigravity Node Animation */
+        .viz-track {
+            display: flex;
+            gap: 0.6rem;
+            align-items: center;
+            min-height: 90px;
+            padding: 0.75rem;
+            background: var(--bg);
+            border-radius: 12px;
+            overflow-x: auto;
+        }
+
+        .node {
+            background: #1e293b;
+            border: 1px solid var(--accent);
+            padding: 0.6rem 0.9rem;
+            border-radius: 10px;
+            font-family: monospace;
+            font-size: 0.9rem;
+            white-space: nowrap;
+            animation: floatIn 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        @keyframes floatIn {
+            0% {
+                opacity: 0;
+                transform: translateY(18px) scale(0.85);
+            }
+
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* Code Tabs */
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: -1px;
+        }
+
+        .tab-btn {
+            background: transparent;
+            color: var(--muted);
+            border: 1px solid transparent;
+            border-bottom: none;
+            border-radius: 8px 8px 0 0;
+        }
+
+        .tab-btn[aria-selected="true"] {
+            background: var(--surface);
+            color: var(--accent);
+            border-color: var(--border);
+        }
+
+        .code-panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 0 12px 12px 12px;
+            padding: 1.25rem;
+        }
+
+        .code-panel[hidden] {
+            display: none;
+        }
+
+        pre {
+            overflow-x: auto;
+            font-family: monospace;
+            font-size: 0.92rem;
+            line-height: 1.5;
+        }
+
+        .lang-note {
+            margin-top: 0.85rem;
+            padding-top: 0.85rem;
+            border-top: 1px solid var(--border);
+            font-size: 0.9rem;
+            color: var(--muted);
+        }
+
+        /* Step 6: Break It Challenge */
+        .challenge-box {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .feedback {
+            margin-top: 0.85rem;
+            font-weight: 600;
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav><a href="../index.html">Home</a> &gt; Lesson 4: Queues</nav>
+
+    <main>
+        <!-- STEP 1 & 2: Meet the Problem & Obvious Fix -->
+        <h1>How does a printer handle 50 people clicking "Print" at once?</h1>
+        <div class="story-box">
+            <p><strong>1. The Problem:</strong> Your office shares one printer. At 9:00 AM, three people hit Print
+                within two seconds.</p>
+            <p><strong>2. Why the obvious fix fails:</strong> If the printer immediately starts whatever job arrived
+                last, the first person's report gets overwritten or starved forever.</p>
+        </div>
+
+        <!-- STEP 3 & 4: Discover the Idea & See It Work -->
+        <h2>3 &amp; 4. The Rule: First In, First Out (FIFO)</h2>
+        <p>A <strong>Queue</strong> lines jobs up in arrival order. New items enter at the <em>back</em> (enqueue) and
+            leave from the <em>front</em> (dequeue).</p>
+
+        <div class="stage">
+            <div class="panel">
+                <div>
+                    <div class="panel-title">Real World: Office Printer</div>
+                    <p id="printerStatus">Printer idle. Add a document to start.</p>
+                </div>
+                <div class="controls">
+                    <button id="addJobBtn">+ Send Print Job</button>
+                    <button id="processJobBtn" class="secondary">Print Next (Dequeue)</button>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-title">Inside Memory: Queue (Front &rarr; Back)</div>
+                <div class="viz-track" id="queueViz" aria-live="polite"></div>
+                <small style="color: var(--muted);">Oldest job sits on the left and leaves first.</small>
+            </div>
+        </div>
+
+        <!-- STEP 5: Code It in Python, Java, C -->
+        <h2>5. Same Solution in Three Languages</h2>
+        <div class="tabs" role="tablist">
+            <button class="tab-btn" role="tab" aria-selected="true" data-lang="py">Python</button>
+            <button class="tab-btn" role="tab" aria-selected="false" data-lang="java">Java</button>
+            <button class="tab-btn" role="tab" aria-selected="false" data-lang="c">C</button>
+        </div>
+
+        <div class="code-panel" id="panel-py">
+            <pre>from collections import deque
+
+printer_queue = deque()
+printer_queue.append("Report.pdf")   # enqueue
+printer_queue.append("Invoice.pdf")  # enqueue
+
+print(printer_queue.popleft())       # dequeue -> Report.pdf</pre>
+            <div class="lang-note"><strong>What Python teaches:</strong> Never use a plain list with <code>pop(0)</code>
+                for queues—<code>deque</code> avoids shifting every element in memory.</div>
+        </div>
+
+        <div class="code-panel" id="panel-java" hidden>
+            <pre>import java.util.LinkedList;
+import java.util.Queue;
+
+Queue&lt;String&gt; printerQueue = new LinkedList&lt;&gt;();
+printerQueue.add("Report.pdf");      // enqueue
+printerQueue.add("Invoice.pdf");     // enqueue
+
+System.out.println(printerQueue.poll()); // dequeue -> Report.pdf</pre>
+            <div class="lang-note"><strong>What Java teaches:</strong> <code>Queue</code> is an interface—large systems
+                separate <em>what</em> operations exist from <em>how</em> they are stored.</div>
+        </div>
+
+        <div class="code-panel" id="panel-c" hidden>
+            <pre>#include &lt;stdio.h&gt;
+
+int main() {
+    char *queue[10];
+    int front = 0, rear = 0;
+
+    queue[rear++] = "Report.pdf";    // enqueue
+    queue[rear++] = "Invoice.pdf";   // enqueue
+
+    printf("%s\n", queue[front++]);  // dequeue -> Report.pdf
+    return 0;
+}</pre>
+            <div class="lang-note"><strong>What C teaches:</strong> Under the hood, a queue is just an array with two
+                moving index pointers (<code>front</code> and <code>rear</code>) and a fixed capacity.</div>
+        </div>
+
+        <!-- STEP 6: Break It Challenge -->
+        <h2>6. Break It: Think Like an Engineer</h2>
+        <div class="challenge-box">
+            <p><strong>Scenario:</strong> You are building a hospital Emergency Room check-in system. A patient with a
+                broken arm arrives at 10:00 AM. A patient having a heart attack arrives at 10:02 AM.</p>
+            <p style="margin: 0.75rem 0;">Why does a standard Queue fail here, and what would you use instead?</p>
+            <div class="controls">
+                <button class="secondary quiz-opt" data-correct="false">Use a Stack so the newest patient goes
+                    first</button>
+                <button class="secondary quiz-opt" data-correct="true">Use a Priority Queue (Heap) ranked by
+                    urgency</button>
+            </div>
+            <div class="feedback" id="quizFeedback"></div>
+        </div>
+    </main>
+
+    <script>
+        // Live Queue Simulation
+        const queue = [];
+        const docs = ["Report.pdf", "Invoice.pdf", "Ticket.png", "Resume.docx", "Slides.pdf"];
+        let counter = 0;
+
+        const viz = document.getElementById('queueViz');
+        const statusText = document.getElementById('printerStatus');
+
+        function renderQueue() {
+            viz.innerHTML = '';
+            queue.forEach((item, idx) => {
+                const el = document.createElement('div');
+                el.className = 'node';
+                el.textContent = idx === 0 ? `FRONT: ${item}` : item;
+                viz.appendChild(el);
+            });
+        }
+
+        document.getElementById('addJobBtn').addEventListener('click', () => {
+            const doc = docs[counter++ % docs.length];
+            queue.push(doc);
+            statusText.textContent = `Queued "${doc}" at the back (${queue.length} waiting).`;
+            renderQueue();
+        });
+
+        document.getElementById('processJobBtn').addEventListener('click', () => {
+            if (queue.length === 0) {
+                statusText.textContent = "Queue is empty—nothing to print!";
+                return;
+            }
+            const printed = queue.shift();
+            statusText.textContent = `Printed "${printed}" from the front!`;
+            renderQueue();
+        });
+
+        // Accessible Language Tabs
+        const tabs = document.querySelectorAll('.tab-btn');
+        const panels = document.querySelectorAll('.code-panel');
+
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                tabs.forEach(t => t.setAttribute('aria-selected', 'false'));
+                panels.forEach(p => p.hidden = true);
+                tab.setAttribute('aria-selected', 'true');
+                document.getElementById(`panel-${tab.dataset.lang}`).hidden = false;
+            });
+        });
+
+        // Break-It Challenge Feedback
+        const feedback = document.getElementById('quizFeedback');
+        document.querySelectorAll('.quiz-opt').forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (btn.dataset.correct === 'true') {
+                    feedback.style.color = 'var(--success)';
+                    feedback.textContent = "Spot on. A Stack would treat minor arrivals first too; a Priority Queue ensures critical cases jump to the front.";
+                } else {
+                    feedback.style.color = 'var(--danger)';
+                    feedback.textContent = "Not quite—if a minor injury arrived after the heart attack, a Stack would treat the minor injury first!";
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>
