@@ -71,7 +71,6 @@
             margin-bottom: 2rem;
         }
 
-        /* Split Stage: Mini Browser vs Live Stack */
         .stage {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -104,7 +103,6 @@
             margin-bottom: 0.75rem;
         }
 
-        /* Mini Browser Bar */
         .browser-bar {
             display: flex;
             align-items: center;
@@ -158,7 +156,6 @@
             border: 1px solid var(--border);
         }
 
-        /* Vertical Stack Container (Antigravity Drop-in) */
         .stack-well {
             display: flex;
             flex-direction: column-reverse;
@@ -201,7 +198,6 @@
             }
         }
 
-        /* Code Tabs */
         .tabs {
             display: flex;
             gap: 0.5rem;
@@ -248,7 +244,6 @@
             color: var(--muted);
         }
 
-        /* Step 6: Break It Challenge */
         .challenge-box {
             background: var(--surface);
             border: 1px solid var(--border);
@@ -269,7 +264,6 @@
     <nav><a href="../index.html">Home</a> &gt; Lesson 3: Stacks</nav>
 
     <main>
-        <!-- STEP 1 & 2: Meet the Problem & Obvious Fix -->
         <h1>How does the Back button know where you came from?</h1>
         <div class="story-box">
             <p><strong>1. The Problem:</strong> You open a shopping site, search for headphones, click a product, and
@@ -278,7 +272,6 @@
                 hitting Back a second time wouldn't know where you were before that.</p>
         </div>
 
-        <!-- STEP 3 & 4: Discover the Idea & See It Work -->
         <h2>3 &amp; 4. The Rule: Last In, First Out (LIFO)</h2>
         <p>A <strong>Stack</strong> piles pages on top of each other like a stack of plates. Visiting a page
             <em>pushes</em> it onto the top; clicking Back <em>pops</em> the top page off.</p>
@@ -310,7 +303,6 @@
             </div>
         </div>
 
-        <!-- STEP 5: Code It in Python, Java, C -->
         <h2>5. Same Solution in Three Languages</h2>
         <div class="tabs" role="tablist">
             <button class="tab-btn" role="tab" aria-selected="true" data-lang="py">Python</button>
@@ -364,7 +356,6 @@ int main() {
                 simply decrements the <code>top</code> index by 1 so the next <code>push</code> overwrites it.</div>
         </div>
 
-        <!-- STEP 6: Break It Challenge -->
         <h2>6. Break It: Think Like an Engineer</h2>
         <div class="challenge-box">
             <p><strong>Scenario:</strong> A code editor checks whether brackets in <code>{[()]}</code> vs
@@ -381,7 +372,6 @@ int main() {
     </main>
 
     <script>
-        // Live Browser History Stack
         const historyStack = ["shop.com/home"];
         const stackViz = document.getElementById('stackViz');
         const currentUrl = document.getElementById('currentUrl');
@@ -394,7 +384,7 @@ int main() {
                 const isTop = idx === historyStack.length - 1;
                 const el = document.createElement('div');
                 el.className = isTop ? 'stack-item top-item' : 'stack-item';
-                el.innerHTML = `<span>${url}</span><span>${isTop ? '← TOP' : ''}</span>`;
+                el.innerHTML = `<span>${url}</span><span>${isTop ? '&larr; TOP' : ''}</span>`;
                 stackViz.appendChild(el);
             });
             currentUrl.textContent = historyStack[historyStack.length - 1];
@@ -415,4 +405,39 @@ int main() {
         });
 
         backBtn.addEventListener('click', () => {
-            if (
+            if (historyStack.length <= 1) return;
+            const popped = historyStack.pop();
+            const nowAt = historyStack[historyStack.length - 1];
+            statusText.textContent = `pop() removed "${popped}" -> back on "${nowAt}".`;
+            renderStack();
+        });
+
+        renderStack();
+
+        const tabs = document.querySelectorAll('.tab-btn');
+        const panels = document.querySelectorAll('.code-panel');
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                tabs.forEach(t => t.setAttribute('aria-selected', 'false'));
+                panels.forEach(p => p.hidden = true);
+                tab.setAttribute('aria-selected', 'true');
+                document.getElementById(`panel-${tab.dataset.lang}`).hidden = false;
+            });
+        });
+
+        const feedback = document.getElementById('quizFeedback');
+        document.querySelectorAll('.quiz-opt').forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (btn.dataset.correct === 'true') {
+                    feedback.style.color = 'var(--success)';
+                    feedback.textContent = "Exactly! Inner brackets open last and must close first (LIFO). When ')' sees '[' on top of the stack instead of '(', it catches the bug immediately.";
+                } else {
+                    feedback.style.color = 'var(--danger)';
+                    feedback.textContent = "Not quite—stacks don't sort items; they enforce Last-In, First-Out order, which mirrors nested brackets.";
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>
