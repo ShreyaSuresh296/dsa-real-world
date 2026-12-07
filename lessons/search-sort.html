@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lesson 5: Searching &amp; Sorting — DSA in the Real World</title>
+    <style>
+        :root {
+            --bg: #0b0f19;
+            --surface: #131a2a;
+            --border: #26324d;
+            --text: #f1f5f9;
+            --muted: #94a3b8;
+            --accent: #38bdf8;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warn: #f59e0b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.65;
+            padding-bottom: 4rem;
+        }
+
+        nav {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 1.25rem;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.9rem;
+            color: var(--muted);
+        }
+
+        nav a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        main {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 2rem 1.25rem;
+        }
+
+        h1 {
+            font-size: 2rem;
+            margin: 0.5rem 0 1rem;
+            line-height: 1.2;
+        }
+
+        h2 {
+            font-size: 1.35rem;
+            margin: 2.5rem 0 0.75rem;
+            color: var(--accent);
+        }
+
+        .story-box {
+            background: var(--surface);
+            border-left: 4px solid var(--accent);
+            padding: 1.25rem;
+            border-radius: 0 12px 12px 0;
+            margin-bottom: 2rem;
+        }
+
+        /* Split Stage */
+        .stage {
+            display: grid;
+            grid-template-columns: 1fr 1.35fr;
+            gap: 1.25rem;
+            margin: 1.5rem 0;
+        }
+
+        @media (max-width: 780px) {
+            .stage {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.25rem;
+            min-height: 270px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .panel-title {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--muted);
+            margin-bottom: 0.75rem;
+        }
+
+        .controls {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-top: 0.75rem;
+        }
+
+        button {
+            background: var(--accent);
+            color: #0b0f19;
+            border: none;
+            padding: 0.5rem 0.9rem;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        button:hover:not(:disabled) {
+            transform: scale(1.04);
+        }
+
+        button:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        button.secondary {
+            background: transparent;
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        /* Sorted Price Array Visual */
+        .price-row {
+            display: grid;
+            grid-template-columns: repeat(9, 1fr);
+            gap: 0.35rem;
+            background: var(--bg);
+            padding: 0.9rem 0.6rem;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+        .price-box {
+            background: #1e293b;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0.55rem 0.2rem;
+            text-align: center;
+            font-family: monospace;
+            font-size: 0.85rem;
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
+                opacity 0.3s ease,
+                border-color 0.25s ease,
+                background 0.25s ease;
+        }
+
+        .price-box.eliminated {
+            opacity: 0.22;
+            transform: scale(0.92);
+        }
+
+        .price-box.mid {
+            border-color: var(--warn);
+            background: rgba(245, 158, 11, 0.2);
+            transform: translateY(-6px) scale(1.06);
+        }
+
+        .price-box.found {
+            border-color: var(--success);
+            background: rgba(16, 185, 129, 0.25);
+            transform: translateY(-8px) scale(1.1);
+            font-weight: 800;
+        }
+
+        /* Code Tabs */
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: -1px;
+        }
+
+        .tab-btn {
+            background: transparent;
+            color: var(--muted);
+            border: 1px solid transparent;
+            border-bottom: none;
+            border-radius: 8px 8px 0 0;
+        }
+
+        .tab-btn[aria-selected="true"] {
+            background: var(--surface);
+            color: var(--accent);
+            border-color: var(--border);
+        }
+
+        .code-panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 0 12px 12px 12px;
+            padding: 1.25rem;
+        }
+
+        .code-panel[hidden] {
+            display: none;
+        }
+
+        pre {
+            overflow-x: auto;
+            font-family: monospace;
+            font-size: 0.92rem;
+            line-height: 1.5;
+        }
+
+        .lang-note {
+            margin-top: 0.85rem;
+            padding-top: 0.85rem;
+            border-top: 1px solid var(--border);
+            font-size: 0.9rem;
+            color: var(--muted);
+        }
+
+        /* Step 6: Break It Challenge */
+        .challenge-box {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .feedback {
+            margin-top: 0.85rem;
+            font-weight: 600;
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav><a href="../index.html">Home</a> &gt; Lesson 5: Searching &amp; Sorting</nav>
+
+    <main>
+        <!-- STEP 1 & 2: Meet the Problem & Obvious Fix -->
+        <h1>How do you find 1 product out of 1,000,000 in 20 steps instead of 1,000,000?</h1>
+        <div class="story-box">
+            <p><strong>1. The Problem:</strong> An online store has 1,000,000 products sorted by price, and a shopper
+                filters for an exact price: <strong>$75</strong>.</p>
+            <p><strong>2. Why the obvious fix fails:</strong> Checking items one by one from the start (<em>Linear
+                    Search</em>) takes up to 1,000,000 checks—way too slow when thousands of shoppers search at once.
+            </p>
+        </div>
+
+        <!-- STEP 3 & 4: Discover the Idea & See It Work -->
+        <h2>3 &amp; 4. The Rule: Sort First, Then Cut in Half (Binary Search)</h2>
+        <p>Once data is <strong>sorted</strong>, <strong>Binary Search</strong> checks the <em>middle</em> item. If $75
+            is bigger than the middle price, you throw away the entire left half in one move—cutting the search space by
+            50% every step.</p>
+
+        <div class="stage">
+            <div class="panel">
+                <div>
+                    <div class="panel-title">Real World: Price Filter (Target = $75)</div>
+                    <p id="searchStatus" style="font-size: 0.95rem;">Click <strong>Step Binary Search</strong> to watch
+                        how fast it finds <strong>$75</strong> among 9 sorted prices:</p>
+                </div>
+                <div class="controls">
+                    <button id="stepBtn">Step Binary Search</button>
+                    <button id="resetBtn" class="secondary">Reset</button>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-title">Inside Memory: Sorted Prices ($10 &rarr; $90)</div>
+                <div class="price-row" id="priceRow" aria-live="polite"></div>
+                <small id="stepCounter" style="color: var(--muted); margin-top: 0.6rem;">Comparisons made: 0 (Linear
+                    search would take 8 steps to reach $75).</small>
+            </div>
+        </div>
+
+        <!-- STEP 5: Code It in Python, Java, C -->
+        <h2>5. Same Solution in Three Languages</h2>
+        <div class="tabs" role="tablist">
+            <button class="tab-btn" role="tab" aria-selected="true" data-lang="py">Python</button>
+            <button class="tab-btn" role="tab" aria-selected="false" data-lang="java">Java</button>
+            <button class="tab-btn" role="tab" aria-selected="false" data-lang="c">C</button>
+        </div>
+
+        <div class="code-panel" id="panel-py">
+            <pre>prices = [45, 10, 90, 30, 75, 20, 60, 50, 85]
+prices.sort()  # Must be sorted first! (Timsort: O(n log n))
+
+low, high = 0, len(prices) - 1
+while low &lt;= high:
+    mid = (low + high) // 2
+    if prices[mid] == 75:
+        print("Found at index:", mid)
+        break
+    elif prices[mid] &lt; 75:
+        low = mid + 1
+    else:
+        high = mid - 1</pre>
+            <div class="lang-note"><strong>What Python teaches:</strong> Python's built-in <code>.sort()</code> uses
+                <em>Timsort</em>, a hybrid algorithm engineered to exploit already-ordered chunks in real-world data.
+            </div>
+        </div>
+
+        <div class="code-panel" id="panel-java" hidden>
+            <pre>import java.util.Arrays;
+
+int[] prices = {45, 10, 90, 30, 75, 20, 60, 50, 85};
+Arrays.sort(prices); // Dual-Pivot Quicksort for primitives
+
+int idx = Arrays.binarySearch(prices, 75);
+System.out.println("Found at index: " + idx);</pre>
+            <div class="lang-note"><strong>What Java teaches:</strong> Java's standard library builds
+                <code>Arrays.binarySearch()</code> right in—but if you forget <code>Arrays.sort()</code> first, it
+                returns wrong results silently.</div>
+        </div>
+
+        <div class="code-panel" id="panel-c" hidden>
+            <pre>#include &lt;stdio.h&gt;
+
+int binarySearch(int arr[], int n, int target) {
+    int low = 0, high = n - 1;
+    while (low &lt;= high) {
+        int mid = low + (high - low) / 2; // avoids integer overflow!
+        if (arr[mid] == target) return mid;
+        if (arr[mid] &lt; target) low = mid + 1;
+        else high = mid - 1;
+    }
+    return -1;
+}
+
+int main() {
+    int prices[] = {10, 20, 30, 45, 50, 60, 75, 85, 90};
+    printf("Found at index: %d\n", binarySearch(prices, 9, 75));
+    return 0;
+}</pre>
+            <div class="lang-note"><strong>What C teaches:</strong> Writing <code>low + (high - low) / 2</code> instead
+                of <code>(low + high) / 2</code> prevents integer overflow when searching billion-item arrays in systems
+                code.</div>
+        </div>
+
+        <!-- STEP 6: Break It Challenge -->
+        <h2>6. Break It: Think Like an Engineer</h2>
+        <div class="challenge-box">
+            <p><strong>Scenario:</strong> You have an <strong>unsorted</strong> list of 500,000 customer orders, and you
+                only need to search for ONE order ID a single time.</p>
+            <p style="margin: 0.75rem 0;">Should you sort the list first so you can use Binary Search, or just run a
+                plain Linear Search?</p>
+            <div class="controls">
+                <button class="secondary quiz-opt" data-correct="true">Run a single Linear Search—sorting 500,000 items
+                    just for 1 lookup costs more work than scanning once</button>
+                <button class="secondary quiz-opt" data-correct="false">Always sort first because Binary Search is
+                    faster in every situation</button>
+            </div>
+            <div class="feedback" id="quizFeedback"></div>
+        </div>
+    </main>
+
+    <script>
+        const prices = [10, 20, 30, 45, 50, 60, 75, 85, 90];
+        const target = 75;
+        let low = 0;
+        let high = prices.length - 1;
+        let steps = 0;
+        let done = false;
+
+        const priceRow = document.getElementById('priceRow');
+        const statusText = document.getElementById('searchStatus');
+        const stepCounter = document.getElementById('stepCounter');
+        const stepBtn = document.getElementById('stepBtn');
+
+        function renderPrices(midIdx = -1, foundIdx = -1) {
+            priceRow.innerHTML = '';
+            prices.forEach((p, idx) => {
+                const box = document.createElement('div');
+                box.className = 'price-box';
+                if (idx < low || idx > high) box.classList.add('eliminated');
+                if (idx === midIdx) box.classList.add('mid');
+                if (idx === foundIdx) box.classList.add('found');
+                box.textContent = `$${p}`;
+                priceRow.appendChild(box);
+            });
+        }
+
+        stepBtn.addEventListener('click', () => {
+            if (done || low > high) return;
+            steps++;
+            const mid = Math.floor((low + high) / 2);
+            stepCounter.textContent = `Comparisons made: ${steps} (Linear search would take 7 steps to reach $75).`;
+
+            if (prices[mid] === target) {
+                done = true;
+                stepBtn.disabled = true;
+                renderPrices(-1, mid);
+                statusText.innerHTML = `<strong>Found $75 at index [${mid}] in just ${steps} comparisons!</strong>`;
+            } else if (prices[mid] < target) {
+                renderPrices(mid, -1);
+                statusText.innerHTML = `Middle is <strong>$${prices[mid]}</strong> (&lt; $75) &rarr; Discarding left half!`;
+                low = mid + 1;
+            } else {
+                renderPrices(mid, -1);
+                statusText.innerHTML = `Middle is <strong>$${prices[mid]}</strong> (&gt; $75) &rarr; Discarding right half!`;
+                high = mid - 1;
+            }
+        });
+
+        document.getElementById('resetBtn').addEventListener('click', () => {
+            low = 0;
+            high = prices.length - 1;
+            steps = 0;
+            done = false;
+            stepBtn.disabled = false;
+            renderPrices();
+            statusText.innerHTML = `Click <strong>Step Binary Search</strong> to watch how fast it finds <strong>$75</strong> among 9 sorted prices:`;
+            stepCounter.textContent = `Comparisons made: 0 (Linear search would take 7 steps to reach $75).`;
+        });
+
+        renderPrices();
+
+        // Language Tabs
+        const tabs = document.querySelectorAll('.tab-btn');
+        const panels = document.querySelectorAll('.code-panel');
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                tabs.forEach(t => t.setAttribute('aria-selected', 'false'));
+                panels.forEach(p => p.hidden = true);
+                tab.setAttribute('aria-selected', 'true');
+                document.getElementById(`panel-${tab.dataset.lang}`).hidden = false;
+            });
+        });
+
+        // Break-It Challenge
+        const feedback = document.getElementById('quizFeedback');
+        document.querySelectorAll('.quiz-opt').forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (btn.dataset.correct === 'true') {
+                    feedback.style.color = 'var(--success)';
+                    feedback.textContent = "Spot on! Sorting takes O(n log n) work, whereas a single Linear Search takes O(n). Sorting only pays off when you search the same dataset many times.";
+                } else {
+                    feedback.style.color = 'var(--danger)';
+                    feedback.textContent = "Not quite—sorting 500,000 items just to do one lookup wastes huge CPU time compared to scanning the list once.";
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>
