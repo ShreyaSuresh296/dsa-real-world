@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lesson 3: Stacks — DSA in the Real World</title>
+    <style>
+        :root {
+            --bg: #0b0f19;
+            --surface: #131a2a;
+            --border: #26324d;
+            --text: #f1f5f9;
+            --muted: #94a3b8;
+            --accent: #38bdf8;
+            --success: #10b981;
+            --danger: #ef4444;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.65;
+            padding-bottom: 4rem;
+        }
+
+        nav {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 1.25rem;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.9rem;
+            color: var(--muted);
+        }
+
+        nav a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        main {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 2rem 1.25rem;
+        }
+
+        h1 {
+            font-size: 2rem;
+            margin: 0.5rem 0 1rem;
+            line-height: 1.2;
+        }
+
+        h2 {
+            font-size: 1.35rem;
+            margin: 2.5rem 0 0.75rem;
+            color: var(--accent);
+        }
+
+        .story-box {
+            background: var(--surface);
+            border-left: 4px solid var(--accent);
+            padding: 1.25rem;
+            border-radius: 0 12px 12px 0;
+            margin-bottom: 2rem;
+        }
+
+        /* Split Stage: Mini Browser vs Live Stack */
+        .stage {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.25rem;
+            margin: 1.5rem 0;
+        }
+
+        @media (max-width: 720px) {
+            .stage {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.25rem;
+            min-height: 290px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .panel-title {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--muted);
+            margin-bottom: 0.75rem;
+        }
+
+        /* Mini Browser Bar */
+        .browser-bar {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            padding: 0.5rem 0.75rem;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+        }
+
+        .url-display {
+            font-family: monospace;
+            font-size: 0.9rem;
+            color: var(--accent);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .controls {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-top: 0.75rem;
+        }
+
+        button {
+            background: var(--accent);
+            color: #0b0f19;
+            border: none;
+            padding: 0.5rem 0.9rem;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        button:hover:not(:disabled) {
+            transform: scale(1.04);
+        }
+
+        button:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        button.secondary {
+            background: transparent;
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        /* Vertical Stack Container (Antigravity Drop-in) */
+        .stack-well {
+            display: flex;
+            flex-direction: column-reverse;
+            gap: 0.5rem;
+            min-height: 170px;
+            padding: 0.75rem;
+            background: var(--bg);
+            border: 1px dashed var(--border);
+            border-top: none;
+            border-radius: 0 0 12px 12px;
+            justify-content: flex-start;
+        }
+
+        .stack-item {
+            background: #1e293b;
+            border: 1px solid var(--accent);
+            padding: 0.55rem 0.9rem;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 0.9rem;
+            display: flex;
+            justify-content: space-between;
+            animation: dropIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        .stack-item.top-item {
+            background: rgba(56, 189, 248, 0.15);
+            border-width: 2px;
+        }
+
+        @keyframes dropIn {
+            0% {
+                opacity: 0;
+                transform: translateY(-22px) scale(0.9);
+            }
+
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* Code Tabs */
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: -1px;
+        }
+
+        .tab-btn {
+            background: transparent;
+            color: var(--muted);
+            border: 1px solid transparent;
+            border-bottom: none;
+            border-radius: 8px 8px 0 0;
+        }
+
+        .tab-btn[aria-selected="true"] {
+            background: var(--surface);
+            color: var(--accent);
+            border-color: var(--border);
+        }
+
+        .code-panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 0 12px 12px 12px;
+            padding: 1.25rem;
+        }
+
+        .code-panel[hidden] {
+            display: none;
+        }
+
+        pre {
+            overflow-x: auto;
+            font-family: monospace;
+            font-size: 0.92rem;
+            line-height: 1.5;
+        }
+
+        .lang-note {
+            margin-top: 0.85rem;
+            padding-top: 0.85rem;
+            border-top: 1px solid var(--border);
+            font-size: 0.9rem;
+            color: var(--muted);
+        }
+
+        /* Step 6: Break It Challenge */
+        .challenge-box {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .feedback {
+            margin-top: 0.85rem;
+            font-weight: 600;
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav><a href="../index.html">Home</a> &gt; Lesson 3: Stacks</nav>
+
+    <main>
+        <!-- STEP 1 & 2: Meet the Problem & Obvious Fix -->
+        <h1>How does the Back button know where you came from?</h1>
+        <div class="story-box">
+            <p><strong>1. The Problem:</strong> You open a shopping site, search for headphones, click a product, and
+                open your cart. Then you hit the browser's <strong>Back</strong> button twice.</p>
+            <p><strong>2. Why the obvious fix fails:</strong> If the browser only saved one "previous page" variable,
+                hitting Back a second time wouldn't know where you were before that.</p>
+        </div>
+
+        <!-- STEP 3 & 4: Discover the Idea & See It Work -->
+        <h2>3 &amp; 4. The Rule: Last In, First Out (LIFO)</h2>
+        <p>A <strong>Stack</strong> piles pages on top of each other like a stack of plates. Visiting a page
+            <em>pushes</em> it onto the top; clicking Back <em>pops</em> the top page off.</p>
+
+        <div class="stage">
+            <div class="panel">
+                <div>
+                    <div class="panel-title">Real World: Mini Browser</div>
+                    <div class="browser-bar">
+                        <button id="backBtn" class="secondary" disabled>&larr; Back</button>
+                        <span class="url-display" id="currentUrl">shop.com/home</span>
+                    </div>
+                    <p id="browserStatus" style="font-size: 0.92rem; color: var(--muted);">Click a link below to visit a
+                        new page:</p>
+                </div>
+                <div class="controls">
+                    <button class="nav-link" data-page="shop.com/search">Search</button>
+                    <button class="nav-link" data-page="shop.com/headphones">Product</button>
+                    <button class="nav-link" data-page="shop.com/cart">Cart</button>
+                    <button class="nav-link" data-page="shop.com/checkout">Checkout</button>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-title">Inside Memory: History Stack (Top = Current)</div>
+                <div class="stack-well" id="stackViz" aria-live="polite"></div>
+                <small style="color: var(--muted); margin-top: 0.5rem;">Only the top item can be added or
+                    removed.</small>
+            </div>
+        </div>
+
+        <!-- STEP 5: Code It in Python, Java, C -->
+        <h2>5. Same Solution in Three Languages</h2>
+        <div class="tabs" role="tablist">
+            <button class="tab-btn" role="tab" aria-selected="true" data-lang="py">Python</button>
+            <button class="tab-btn" role="tab" aria-selected="false" data-lang="java">Java</button>
+            <button class="tab-btn" role="tab" aria-selected="false" data-lang="c">C</button>
+        </div>
+
+        <div class="code-panel" id="panel-py">
+            <pre>history = ["shop.com/home"]
+history.append("shop.com/search")   # push
+history.append("shop.com/cart")     # push
+
+history.pop()                       # pop -> leaves Cart
+print("Current:", history[-1])      # peek -> shop.com/search</pre>
+            <div class="lang-note"><strong>What Python teaches:</strong> A standard Python list already works as an
+                efficient stack because <code>append()</code> and <code>pop()</code> only touch the end.</div>
+        </div>
+
+        <div class="code-panel" id="panel-java" hidden>
+            <pre>import java.util.ArrayDeque;
+import java.util.Deque;
+
+Deque&lt;String&gt; history = new ArrayDeque&lt;&gt;();
+history.push("shop.com/home");
+history.push("shop.com/search");
+history.push("shop.com/cart");
+
+history.pop();                             // leaves Cart
+System.out.println("Current: " + history.peek()); // shop.com/search</pre>
+            <div class="lang-note"><strong>What Java teaches:</strong> Modern Java prefers <code>ArrayDeque</code> over
+                the older <code>Stack</code> class because it is faster and avoids unnecessary thread-locking overhead.
+            </div>
+        </div>
+
+        <div class="code-panel" id="panel-c" hidden>
+            <pre>#include &lt;stdio.h&gt;
+
+int main() {
+    char *history[10];
+    int top = -1;
+
+    history[++top] = "shop.com/home";    // push
+    history[++top] = "shop.com/search";  // push
+    history[++top] = "shop.com/cart";    // push
+
+    top--;                               // pop (just move the index!)
+    printf("Current: %s\n", history[top]); // shop.com/search
+    return 0;
+}</pre>
+            <div class="lang-note"><strong>What C teaches:</strong> Popping from a stack doesn't even erase memory—C
+                simply decrements the <code>top</code> index by 1 so the next <code>push</code> overwrites it.</div>
+        </div>
+
+        <!-- STEP 6: Break It Challenge -->
+        <h2>6. Break It: Think Like an Engineer</h2>
+        <div class="challenge-box">
+            <p><strong>Scenario:</strong> A code editor checks whether brackets in <code>{[()]}</code> vs
+                <code>{[(])}</code> are properly closed.</p>
+            <p style="margin: 0.75rem 0;">Why is a Stack the exact right tool to catch <code>{[(])}</code>?</p>
+            <div class="controls">
+                <button class="secondary quiz-opt" data-correct="true">The most recently opened bracket must be the
+                    first one closed</button>
+                <button class="secondary quiz-opt" data-correct="false">A stack automatically sorts brackets
+                    alphabetically</button>
+            </div>
+            <div class="feedback" id="quizFeedback"></div>
+        </div>
+    </main>
+
+    <script>
+        // Live Browser History Stack
+        const historyStack = ["shop.com/home"];
+        const stackViz = document.getElementById('stackViz');
+        const currentUrl = document.getElementById('currentUrl');
+        const backBtn = document.getElementById('backBtn');
+        const statusText = document.getElementById('browserStatus');
+
+        function renderStack() {
+            stackViz.innerHTML = '';
+            historyStack.forEach((url, idx) => {
+                const isTop = idx === historyStack.length - 1;
+                const el = document.createElement('div');
+                el.className = isTop ? 'stack-item top-item' : 'stack-item';
+                el.innerHTML = `<span>${url}</span><span>${isTop ? '← TOP' : ''}</span>`;
+                stackViz.appendChild(el);
+            });
+            currentUrl.textContent = historyStack[historyStack.length - 1];
+            backBtn.disabled = historyStack.length <= 1;
+        }
+
+        document.querySelectorAll('.nav-link').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const page = btn.dataset.page;
+                if (historyStack[historyStack.length - 1] === page) {
+                    statusText.textContent = `Already viewing ${page}.`;
+                    return;
+                }
+                historyStack.push(page);
+                statusText.textContent = `push("${page}") added to top of stack.`;
+                renderStack();
+            });
+        });
+
+        backBtn.addEventListener('click', () => {
+            if (
