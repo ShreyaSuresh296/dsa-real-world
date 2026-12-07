@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lesson 2: Linked Lists — DSA in the Real World</title>
+    <style>
+        :root {
+            --bg: #0b0f19;
+            --surface: #131a2a;
+            --border: #26324d;
+            --text: #f1f5f9;
+            --muted: #94a3b8;
+            --accent: #38bdf8;
+            --success: #10b981;
+            --danger: #ef4444;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.65;
+            padding-bottom: 4rem;
+        }
+
+        nav {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 1.25rem;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.9rem;
+            color: var(--muted);
+        }
+
+        nav a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        main {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 2rem 1.25rem;
+        }
+
+        h1 {
+            font-size: 2rem;
+            margin: 0.5rem 0 1rem;
+            line-height: 1.2;
+        }
+
+        h2 {
+            font-size: 1.35rem;
+            margin: 2.5rem 0 0.75rem;
+            color: var(--accent);
+        }
+
+        .story-box {
+            background: var(--surface);
+            border-left: 4px solid var(--accent);
+            padding: 1.25rem;
+            border-radius: 0 12px 12px 0;
+            margin-bottom: 2rem;
+        }
+
+        /* Split Stage */
+        .stage {
+            display: grid;
+            grid-template-columns: 1fr 1.35fr;
+            gap: 1.25rem;
+            margin: 1.5rem 0;
+        }
+
+        @media (max-width: 780px) {
+            .stage {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.25rem;
+            min-height: 275px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .panel-title {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--muted);
+            margin-bottom: 0.75rem;
+        }
+
+        .now-playing {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 0.9rem 1rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .now-playing strong {
+            color: var(--accent);
+            font-size: 1.05rem;
+            display: block;
+        }
+
+        .controls {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-top: 0.75rem;
+        }
+
+        button {
+            background: var(--accent);
+            color: #0b0f19;
+            border: none;
+            padding: 0.5rem 0.85rem;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        button:hover:not(:disabled) {
+            transform: scale(1.04);
+        }
+
+        button:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        button.secondary {
+            background: transparent;
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        /* Linked Nodes Chain (Antigravity Spring Physics) */
+        .chain-track {
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            background: var(--bg);
+            padding: 1rem 0.85rem;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            overflow-x: auto;
+            min-height: 125px;
+        }
+
+        .song-node {
+            background: #1e293b;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 0.6rem 0.8rem;
+            font-family: monospace;
+            min-width: 118px;
+            text-align: center;
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
+                border-color 0.25s ease,
+                background 0.25s ease;
+            animation: popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        .song-node.playing {
+            border-color: var(--success);
+            background: rgba(16, 185, 129, 0.16);
+            transform: translateY(-6px) scale(1.04);
+        }
+
+        .ptr-row {
+            font-size: 0.68rem;
+            color: var(--muted);
+            margin-top: 0.3rem;
+        }
+
+        .arrow {
+            color: var(--accent);
+            font-weight: 700;
+            font-family: monospace;
+            user-select: none;
+        }
+
+        @keyframes popIn {
+            0% {
+                opacity: 0;
+                transform: translateY(16px) scale(0.85);
+            }
+
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* Code Tabs */
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: -1px;
+        }
+
+        .tab-btn {
+            background: transparent;
+            color: var(--muted);
+            border: 1px solid transparent;
+            border-bottom: none;
+            border-radius: 8px 8px 0 0;
+        }
+
+        .tab-btn[aria-selected="true"] {
+            background: var(--surface);
+            color: var(--accent);
+            border-color: var(--border);
+        }
+
+        .code-panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 0 12px 12px 12px;
+            padding: 1.25rem;
+        }
+
+        .code-panel[hidden] {
+            display: none;
+        }
+
+        pre {
+            overflow-x: auto;
+            font-family: monospace;
+            font-size: 0.92rem;
+            line-height: 1.5;
+        }
+
+        .lang-note {
+            margin-top: 0.85rem;
+            padding-top: 0.85rem;
+            border-top: 1px solid var(--border);
+            font-size: 0.9rem;
+            color: var(--muted);
+        }
+
+        /* Step 6: Break It Challenge */
+        .challenge-box {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .feedback {
+            margin-top: 0.85rem;
+            font-weight: 600;
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav><a href="../index.html">Home</a> &gt; Lesson 2: Linked Lists</nav>
+
+    <main>
+        <!-- STEP 1 & 2: Meet the Problem & Obvious Fix -->
+        <h1>How does a music playlist add a song "Play Next" without shifting 10,000 tracks?</h1>
+        <div class="story-box">
+            <p><strong>1. The Problem:</strong> You are listening to song #2 in a 10,000-song playlist and tap
+                <strong>"Play Next"</strong> on a new track—or hit <strong>Previous / Next</strong>.</p>
+            <p><strong>2. Why the obvious fix fails:</strong> In an Array, squeezing a song into position #3 forces
+                9,998 songs to shift one memory slot over.</p>
+        </div>
+
+        <!-- STEP 3 & 4: Discover the Idea & See It Work -->
+        <h2>3 &amp; 4. The Rule: Nodes Connected by Pointers</h2>
+        <p>A <strong>Doubly Linked List</strong> stores each song anywhere in RAM inside a <em>Node</em> that holds two
+            addresses: <code>prev</code> (the song before it) and <code>next</code> (the song after it). Adding or
+            removing a song just rewires two pointers.</p>
+
+        <div class="stage">
+            <div class="panel">
+                <div>
+                    <div class="panel-title">Real World: Music Player</div>
+                    <div class="now-playing">
+                        <small style="color: var(--muted);">NOW PLAYING</small>
+                        <strong id="currentSong">Intro Beat</strong>
+                    </div>
+                    <p id="playerStatus" style="font-size: 0.9rem; color: var(--muted);">Use Next/Prev or insert a track
+                        right after the current song:</p>
+                </div>
+                <div class="controls">
+                    <button id="prevBtn" class="secondary">&larr; Prev</button>
+                    <button id="nextBtn">Next &rarr;</button>
+                    <button id="insertNextBtn" class="secondary">+ Play Next</button>
+                    <button id="removeBtn" class="secondary">Remove Current</button>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-title">Inside Memory: Doubly Linked Nodes</div>
+                <div class="chain-track" id="chainViz" aria-live="polite"></div>
+                <small style="color: var(--muted); margin-top: 0.6rem;">Each node points to both neighbors—no shifting
+                    required.</small>
+            </div>
+        </div>
+
+        <!-- STEP 5: Code It in Python, Java, C -->
+        <h2>5. Same Solution in Three Languages</h2>
+        <div class="tabs" role="tablist">
+            <button class="tab-btn" role="tab" aria-selected="true" data-lang="py">Python</button>
+            <button class="tab-btn" role="tab" aria-selected="false" data-lang="java">Java</button>
+            <button class="tab-btn" role="tab" aria-selected="false" data-lang="c">C</button>
+        </div>
+
+        <div class="code-panel" id="panel-py">
+            <pre>class SongNode:
+    def __init__(self, title):
+        self.title = title
+        self.prev = None
+        self.next = None
+
+a = SongNode("Intro Beat")
+b = SongNode("Night Drive")
+a.next = b
+b.prev = a
+
+print(a.next.title)  # Night Drive</pre>
+            <div class="lang-note"><strong>What Python teaches:</strong> Even without explicit pointer syntax, object
+                references (<code>a.next = b</code>) link nodes together in memory.</div>
+        </div>
+
+        <div class="code-panel" id="panel-java" hidden>
+            <pre>class SongNode {
+    String title;
+    SongNode prev, next;
+    SongNode(String title) { this.title = title; }
+}
+
+// Java also includes java.util.LinkedList&lt;String&gt; built in!
+SongNode a = new SongNode("Intro Beat");
+SongNode b = new SongNode("Night Drive");
+a.next = b;
+b.prev = a;</pre>
+            <div class="lang-note"><strong>What Java teaches:</strong> Strong typing guarantees that <code>prev</code>
+                and <code>next</code> can only point to another <code>SongNode</code>, preventing broken links at
+                compile time.</div>
+        </div>
+
+        <div class="code-panel" id="panel-c" hidden>
+            <pre>#include &lt;stdio.h&gt;
+
+struct SongNode {
+    char *title;
+    struct SongNode *prev;
+    struct SongNode *next;
+};
+
+int main() {
+    struct SongNode a = {"Intro Beat", NULL, NULL};
+    struct SongNode b = {"Night Drive", &amp;a, NULL};
+    a.next = &amp;b;
+
+    printf("%s\n", a.next-&gt;title); // Night Drive
+    return 0;
+}</pre>
+            <div class="lang-note"><strong>What C teaches:</strong> <code>&amp;b</code> grabs the exact RAM address of
+                node <code>b</code>, and <code>-&gt;</code> follows that pointer straight to its data.</div>
+        </div>
+
+        <!-- STEP 6: Break It Challenge -->
+        <h2>6. Break It: Think Like an Engineer</h2>
+        <div class="challenge-box">
+            <p><strong>Scenario:</strong> You have a Linked List of 1,000,000 songs, and the user taps a scrollbar to
+                jump directly to <strong>Song #750,000</strong>.</p>
+            <p style="margin: 0.75rem 0;">Why is a Linked List much slower than an Array for jumping straight to song
+                #750,000?</p>
+            <div class="controls">
+                <button class="secondary quiz-opt" data-correct="true">Nodes are scattered in RAM, so you must walk one
+                    pointer at a time from the start</button>
+                <button class="secondary quiz-opt" data-correct="false">Linked Lists can only hold up to 100
+                    items</button>
+            </div>
+            <div class="feedback" id="quizFeedback"></div>
+        </div>
+    </main>
+
+    <script>
+        let playlist = [
+            { id: 1, title: "Intro Beat" },
+            { id: 2, title: "Night Drive" },
+            { id: 3, title: "City Lights" }
+        ];
+        let currentIndex = 0;
+        const bonusTracks = ["Neon Rain", "Sunset Synth", "Lo-Fi Study", "Bass Drop", "Midnight Code"];
+        let bonusCounter = 0;
+
+        const chainViz = document.getElementById('chainViz');
+        const currentSongEl = document.getElementById('currentSong');
+        const statusText = document.getElementById('playerStatus');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+
+        function renderPlaylist() {
+            chainViz.innerHTML = '';
+            playlist.forEach((song, idx) => {
+                const node = document.createElement('div');
+                node.className = idx === currentIndex ? 'song-node playing' : 'song-node';
+                const prevName = idx > 0 ? playlist[idx - 1].title.split(' ')[0] : 'NULL';
+                const nextName = idx < playlist.length - 1 ? playlist[idx + 1].title.split(' ')[0] : 'NULL';
+                node.innerHTML = `
+          <div><strong>${song.title}</strong></div>
+          <div class="ptr-row">&larr;${prevName} | ${nextName}&rarr;</div>
+        `;
+                chainViz.appendChild(node);
+
+                if (idx < playlist.length - 1) {
+                    const arrow = document.createElement('span');
+                    arrow.className = 'arrow';
+                    arrow.innerHTML = '&harr;';
+                    chainViz.appendChild(arrow);
+                }
+            });
+
+            currentSongEl.textContent = playlist[currentIndex].title;
+            prevBtn.disabled = currentIndex === 0;
+            nextBtn.disabled = currentIndex === playlist.length - 1;
+        }
+
+        prevBtn.addEventListener('click', () => {
+            if (currentIndex > 0) {
+                currentIndex--;
+                statusText.textContent = `Followed prev pointer to "${playlist[currentIndex].title}".`;
+                renderPlaylist();
+            }
+        });
+
+        nextBtn.addEventListener('click', () => {
+            if (currentIndex < playlist.length - 1) {
+                currentIndex++;
+                statusText.textContent = `Followed next pointer to "${playlist[currentIndex].title}".`;
+                renderPlaylist();
+            }
+        });
+
+        document.getElementById('insertNextBtn').addEventListener('click', () => {
+            const newTitle = bonusTracks[bonusCounter++ % bonusTracks.length];
+            playlist.splice(currentIndex + 1, 0, { id: Date.now(), title: newTitle });
+            statusText.textContent = `Rewired 2 pointers to insert "${newTitle}" right after "${playlist[currentIndex].title}"!`;
+            renderPlaylist();
+        });
+
+        document.getElementById('removeBtn').addEventListener('click', () => {
+            if (playlist.length <= 1) {
+                statusText.textContent = "Keep at least one song in the playlist!";
+                return;
+            }
+            const removed = playlist.splice(currentIndex, 1)[0];
+            if (currentIndex >= playlist.length) currentIndex = playlist.length - 1;
+            statusText.textContent = `Bypassed "${removed.title}" by linking its prev & next neighbors directly.`;
+            renderPlaylist();
+        });
+
+        renderPlaylist();
+
+        // Language Tabs
+        const tabs = document.querySelectorAll('.tab-btn');
+        const panels = document.querySelectorAll('.code-panel');
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                tabs.forEach(t => t.setAttribute('aria-selected', 'false'));
+                panels.forEach(p => p.hidden = true);
+                tab.setAttribute('aria-selected', 'true');
+                document.getElementById(`panel-${tab.dataset.lang}`).hidden = false;
+            });
+        });
+
+        // Break-It Challenge
+        const feedback = document.getElementById('quizFeedback');
+        document.querySelectorAll('.quiz-opt').forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (btn.dataset.correct === 'true') {
+                    feedback.style.color = 'var(--success)';
+                    feedback.textContent = "Spot on! Linked Lists give O(1) insertions/deletions at a known node, but O(n) lookup—the exact opposite trade-off of an Array.";
+                } else {
+                    feedback.style.color = 'var(--danger)';
+                    feedback.textContent = "Not quite—Linked Lists can grow as large as RAM allows, but without contiguous memory addresses you must step through 750,000 pointers one by one.";
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>
