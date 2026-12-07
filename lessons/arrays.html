@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lesson 1: Arrays &amp; Memory — DSA in the Real World</title>
+    <style>
+        :root {
+            --bg: #0b0f19;
+            --surface: #131a2a;
+            --border: #26324d;
+            --text: #f1f5f9;
+            --muted: #94a3b8;
+            --accent: #38bdf8;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warn: #f59e0b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.65;
+            padding-bottom: 4rem;
+        }
+
+        nav {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 1.25rem;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.9rem;
+            color: var(--muted);
+        }
+
+        nav a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        main {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 2rem 1.25rem;
+        }
+
+        h1 {
+            font-size: 2rem;
+            margin: 0.5rem 0 1rem;
+            line-height: 1.2;
+        }
+
+        h2 {
+            font-size: 1.35rem;
+            margin: 2.5rem 0 0.75rem;
+            color: var(--accent);
+        }
+
+        .story-box {
+            background: var(--surface);
+            border-left: 4px solid var(--accent);
+            padding: 1.25rem;
+            border-radius: 0 12px 12px 0;
+            margin-bottom: 2rem;
+        }
+
+        /* Split Stage */
+        .stage {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 1.25rem;
+            margin: 1.5rem 0;
+        }
+
+        @media (max-width: 760px) {
+            .stage {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.25rem;
+            min-height: 270px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .panel-title {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--muted);
+            margin-bottom: 0.75rem;
+        }
+
+        .controls {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-top: 0.75rem;
+        }
+
+        button {
+            background: var(--accent);
+            color: #0b0f19;
+            border: none;
+            padding: 0.5rem 0.9rem;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        button:hover {
+            transform: scale(1.04);
+        }
+
+        button.secondary {
+            background: transparent;
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        /* Contiguous RAM Blocks (Antigravity Spring Physics) */
+        .ram-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 0.5rem;
+            background: var(--bg);
+            padding: 0.85rem;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+        .cell {
+            background: #1e293b;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 0.55rem 0.35rem;
+            text-align: center;
+            font-family: monospace;
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
+                border-color 0.25s ease,
+                background 0.25s ease;
+        }
+
+        .cell.active {
+            border-color: var(--success);
+            background: rgba(16, 185, 129, 0.18);
+            transform: translateY(-6px) scale(1.06);
+        }
+
+        .cell.shifted {
+            border-color: var(--warn);
+            background: rgba(245, 158, 11, 0.16);
+            transform: translateX(4px);
+        }
+
+        .cell-idx {
+            font-size: 0.72rem;
+            color: var(--accent);
+            display: block;
+        }
+
+        .cell-val {
+            font-size: 0.95rem;
+            font-weight: 700;
+            margin: 0.2rem 0;
+            display: block;
+        }
+
+        .cell-addr {
+            font-size: 0.68rem;
+            color: var(--muted);
+            display: block;
+        }
+
+        /* Code Tabs */
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: -1px;
+        }
+
+        .tab-btn {
+            background: transparent;
+            color: var(--muted);
+            border: 1px solid transparent;
+            border-bottom: none;
+            border-radius: 8px 8px 0 0;
+        }
+
+        .tab-btn[aria-selected="true"] {
+            background: var(--surface);
+            color: var(--accent);
+            border-color: var(--border);
+        }
+
+        .code-panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 0 12px 12px 12px;
+            padding: 1.25rem;
+        }
+
+        .code-panel[hidden] {
+            display: none;
+        }
+
+        pre {
+            overflow-x: auto;
+            font-family: monospace;
+            font-size: 0.92rem;
+            line-height: 1.5;
+        }
+
+        .lang-note {
+            margin-top: 0.85rem;
+            padding-top: 0.85rem;
+            border-top: 1px solid var(--border);
+            font-size: 0.9rem;
+            color: var(--muted);
+        }
+
+        /* Step 6: Break It Challenge */
+        .challenge-box {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .feedback {
+            margin-top: 0.85rem;
+            font-weight: 600;
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav><a href="../index.html">Home</a> &gt; Lesson 1: Arrays &amp; Memory</nav>
+
+    <main>
+        <!-- STEP 1 & 2: Meet the Problem & Obvious Fix -->
+        <h1>How does a spreadsheet jump straight to cell #500,000 without counting from 1?</h1>
+        <div class="story-box">
+            <p><strong>1. The Problem:</strong> Your app stores daily sales numbers for the last 5 years. You click on
+                Day 1,400 and expect the number to appear in zero milliseconds.</p>
+            <p><strong>2. Why the obvious fix fails:</strong> If numbers were scattered randomly across your computer's
+                RAM, the CPU would have to follow a trail from Day 1 &rarr; Day 2 &rarr; Day 3 all the way to Day 1,400.
+            </p>
+        </div>
+
+        <!-- STEP 3 & 4: Discover the Idea & See It Work -->
+        <h2>3 &amp; 4. The Rule: Side-by-Side (Contiguous) Memory</h2>
+        <p>An <strong>Array</strong> reserves one unbroken row of lockers in RAM. Because every locker is the exact same
+            size (e.g., 4 bytes), the computer calculates any address with simple math:
+            <code>Start + (Index &times; 4)</code>.</p>
+
+        <div class="stage">
+            <div class="panel">
+                <div>
+                    <div class="panel-title">Real World: Sales Tracker</div>
+                    <p id="actionStatus" style="font-size: 0.95rem;">Click an action below to read or edit the array in
+                        memory:</p>
+                </div>
+                <div class="controls">
+                    <button id="readBtn">Jump to Index [3] (Instant)</button>
+                    <button id="insertBtn" class="secondary">Insert 99 at Index [1] (Slow)</button>
+                    <button id="resetBtn" class="secondary">Reset</button>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-title">Inside RAM: Contiguous Memory (4 bytes per slot)</div>
+                <div class="ram-grid" id="ramGrid" aria-live="polite"></div>
+                <small style="color: var(--muted); margin-top: 0.6rem;">Notice how inserting in the middle forces every
+                    neighbor to shift right.</small>
+            </div>
+        </div>
+
+        <!-- STEP 5: Code It in Python, Java, C -->
+        <h2>5. Same Solution in Three Languages</h2>
+        <div class="tabs" role="tablist">
+            <button class="tab-btn" role="tab" aria-selected="true" data-lang="py">Python</button>
+            <button class="tab-btn" role="tab" aria-selected="false" data-lang="java">Java</button>
+            <button class="tab-btn" role="tab" aria-selected="false" data-lang="c">C</button>
+        </div>
+
+        <div class="code-panel" id="panel-py">
+            <pre>sales = [12, 45, 30, 88, 54]
+
+print(sales[3])        # Instant O(1) lookup -> 88
+sales.insert(1, 99)    # Shifts 45, 30, 88, 54 right -> [12, 99, 45, 30, 88, 54]</pre>
+            <div class="lang-note"><strong>What Python teaches:</strong> Python's <code>list</code> is actually a
+                dynamic array under the hood—it automatically allocates extra spare slots and copies everything to a
+                bigger block when full.</div>
+        </div>
+
+        <div class="code-panel" id="panel-java" hidden>
+            <pre>int[] sales = {12, 45, 30, 88, 54};
+
+System.out.println(sales[3]); // Instant O(1) lookup -> 88
+// Fixed size! To insert a 6th item, you must create a new array or use ArrayList.</pre>
+            <div class="lang-note"><strong>What Java teaches:</strong> Java separates raw fixed-size arrays
+                (<code>int[]</code>) from resizable arrays (<code>ArrayList</code>), giving you explicit control over
+                memory vs. convenience.</div>
+        </div>
+
+        <div class="code-panel" id="panel-c" hidden>
+            <pre>#include &lt;stdio.h&gt;
+
+int main() {
+    int sales[6] = {12, 45, 30, 88, 54}; // 1 spare slot reserved
+    printf("%d\n", sales[3]);            // *(sales + 3) -> 88
+
+    // Manually shift elements right to insert 99 at index 1
+    for (int i = 5; i &gt; 1; i--) {
+        sales[i] = sales[i - 1];
+    }
+    sales[1] = 99;
+    return 0;
+}</pre>
+            <div class="lang-note"><strong>What C teaches:</strong> In C, <code>sales[3]</code> is literally shorthand
+                for pointer math: <code>*(sales + 3)</code>. Nothing shifts automatically unless you write the loop
+                yourself.</div>
+        </div>
+
+        <!-- STEP 6: Break It Challenge -->
+        <h2>6. Break It: Think Like an Engineer</h2>
+        <div class="challenge-box">
+            <p><strong>Scenario:</strong> You are building a live chat app that receives 10,000 new messages per second,
+                and you always want the <em>newest</em> message at index <code>[0]</code>.</p>
+            <p style="margin: 0.75rem 0;">Why is inserting every new message at index <code>[0]</code> of an array a bad
+                idea?</p>
+            <div class="controls">
+                <button class="secondary quiz-opt" data-correct="true">Every existing message in the array has to shift
+                    one slot right on every single insert</button>
+                <button class="secondary quiz-opt" data-correct="false">Arrays cannot store text strings at index
+                    0</button>
+            </div>
+            <div class="feedback" id="quizFeedback"></div>
+        </div>
+    </main>
+
+    <script>
+        const initialData = [12, 45, 30, 88, 54, null];
+        let data = [...initialData];
+        const ramGrid = document.getElementById('ramGrid');
+        const statusText = document.getElementById('actionStatus');
+        const baseAddr = 1000;
+
+        function renderRam(activeIdx = -1, shiftedFrom = -1) {
+            ramGrid.innerHTML = '';
+            data.forEach((val, idx) => {
+                const cell = document.createElement('div');
+                cell.className = 'cell';
+                if (idx === activeIdx) cell.classList.add('active');
+                if (shiftedFrom !== -1 && idx >= shiftedFrom && val !== null) cell.classList.add('shifted');
+                cell.innerHTML = `
+          <span class="cell-idx">[${idx}]</span>
+          <span class="cell-val">${val === null ? '—' : val}</span>
+          <span class="cell-addr">0x${baseAddr + idx * 4}</span>
+        `;
+                ramGrid.appendChild(cell);
+            });
+        }
+
+        document.getElementById('readBtn').addEventListener('click', () => {
+            renderRam(3, -1);
+            statusText.innerHTML = `<strong>Instant O(1) Lookup:</strong> Address = 1000 + (3 &times; 4) = <code>0x1012</code> &rarr; Value is <strong>${data[3]}</strong>. Zero scanning needed!`;
+        });
+
+        document.getElementById('insertBtn').addEventListener('click', () => {
+            if (data[5] !== null) {
+                statusText.textContent = "Array is full (6/6 slots used)! Click Reset to try inserting again.";
+                return;
+            }
+            for (let i = 5; i > 1; i--) {
+                data[i] = data[i - 1];
+            }
+            data[1] = 99;
+            renderRam(1, 2);
+            statusText.innerHTML = `<strong>Shifted 4 items right!</strong> To squeeze <code>99</code> into <code>[1]</code>, slots <code>[2..5]</code> all had to move one locker over.`;
+        });
+
+        document.getElementById('resetBtn').addEventListener('click', () => {
+            data = [...initialData];
+            renderRam();
+            statusText.textContent = "Reset! Click an action below to read or edit the array in memory:";
+        });
+
+        renderRam();
+
+        // Language Tabs
+        const tabs = document.querySelectorAll('.tab-btn');
+        const panels = document.querySelectorAll('.code-panel');
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                tabs.forEach(t => t.setAttribute('aria-selected', 'false'));
+                panels.forEach(p => p.hidden = true);
+                tab.setAttribute('aria-selected', 'true');
+                document.getElementById(`panel-${tab.dataset.lang}`).hidden = false;
+            });
+        });
+
+        // Break-It Challenge
+        const feedback = document.getElementById('quizFeedback');
+        document.querySelectorAll('.quiz-opt').forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (btn.dataset.correct === 'true') {
+                    feedback.style.color = 'var(--success)';
+                    feedback.textContent = "Spot on! Inserting at index [0] forces all N items to shift right (O(n) work). Appending to the end or using a Linked List/Deque avoids that bottleneck.";
+                } else {
+                    feedback.style.color = 'var(--danger)';
+                    feedback.textContent = "Not quite—arrays can store anything at index [0], but squeezing a new item at the front forces every existing item to shift down.";
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>
